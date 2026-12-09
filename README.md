@@ -2,6 +2,13 @@
 
 <p align="center"><b>Stepping stone for new projects — the house agentic setup, dev flow, and README standards in one copy</b></p>
 
+<p align="center">
+  <a href="https://github.com/masoudghanbarii/copier-template/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/masoudghanbarii/copier-template/ci.yml?branch=master&style=flat-square&label=ci" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License: MIT"></a>
+  <a href="https://www.python.org"><img src="https://img.shields.io/badge/python-3.12-blue?style=flat-square" alt="Python 3.12"></a>
+  <a href="https://copier.readthedocs.io"><img src="https://img.shields.io/badge/made%20with-copier-blueviolet?style=flat-square" alt="Made with Copier"></a>
+</p>
+
 A [copier](https://copier.readthedocs.io) template: scaffold a new project
 that is born with the agentic issue-handling daemon wired in, the `/fix-ship`
 dev flow (seven-gate definition of done, worktree-per-ship, CI-wait

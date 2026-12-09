@@ -27,21 +27,20 @@ body:
         3. Observe ...
     validations:
       required: false
-  - type: dropdown
+  - type: checkboxes
     id: component
     attributes:
-      label: Component
+      label: Component (select all that apply)
+      description: Which surface(s) does the bug touch?
       options:
-        - "dashboard-web (Next.js UI)"
-        - "chart-engine"
-        - "dashboard-api"
-        - "nyx-broker"
-        - "nyx-agent (trading agent)"
-        - "CI/CD & runners"
-        - "Docs"
-        - "Other / not sure"
-    validations:
-      required: true
+        - label: "dashboard-web (Next.js UI)"
+        - label: "chart-engine"
+        - label: "dashboard-api"
+        - label: "nyx-broker"
+        - label: "nyx-agent (trading agent)"
+        - label: "CI/CD & runners"
+        - label: "Docs"
+        - label: "Other / not sure"
   - type: dropdown
     id: severity
     attributes:

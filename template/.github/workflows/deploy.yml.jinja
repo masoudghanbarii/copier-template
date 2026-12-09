@@ -24,21 +24,37 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false
     runs-on: {{ "[self-hosted, hmac]" if ci_runner == "self-hosted-hmac" else "ubuntu-latest" }}
     timeout-minutes: 60
-    env:
-      {{ project_slug | upper | replace("-", "_") }}_SHA: ${{ "{0}{1}".format("TODO", "") }}
     steps:
-      - name: Resolve revision and require green ci
+      - name: Resolve the released commit
+        id: rev
+        {% raw -%}
         run: |
-          SHA="${{ github.event_name == 'release' && github.event.release.tag_name || github.event.inputs.sha }}"
+          if [ "${{ github.event_name }}" = "release" ]; then
+            SHA="$(git rev-parse "${{ github.event.release.tag_name }}^{commit}")"
+          elif [ -n "${{ github.event.inputs.sha }}" ]; then
+            SHA="${{ github.event.inputs.sha }}"
+          else
+            SHA="${{ github.sha }}"
+          fi
           echo "SHA=$SHA" >> "$GITHUB_ENV"
+          echo "resolved commit: $SHA"
+        {%- endraw %}
       - uses: actions/checkout@v7
+        with:
+          {% raw -%}
+          ref: ${{ env.SHA }}
+          {%- endraw %}
       - name: Release gate (full suites proven on every shipped commit)
+        {% raw -%}
         run: bash scripts/deploy_gate.sh "$SHA" "${{ github.repository }}"
+        {%- endraw %}
       # TODO(deploy) — project-specific, in this order:
       #   1. build from the COMMITTED rev (git archive / docker build from $SHA) —
       #      image == commit: never bake the working tree
       #   2. deploy / recreate the stack
       #   3. health check
-      #   4. on success move the `deployed` marker tag to $SHA
-      - name: Mark deployed commit
-        run: echo "TODO(deploy): after a verified deploy, move tag: git push origin :refs/tags/deployed; git tag deployed $SHA; git push origin deployed"
+      #   4. on success move the `deployed` marker tag to $SHA:
+      #      git tag -f deployed "$SHA" && git push -f origin deployed
+      - name: Move the deployed marker tag
+        if: success()
+        run: echo "TODO(deploy): move the `deployed` tag to the verified $SHA (see the comment above)"

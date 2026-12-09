@@ -1,0 +1,40 @@
+# issue-agent — agentic issue handling for {{ project_slug }}
+
+A per-machine daemon that consumes GitHub webhook events via a smee.io relay
+and launches fully autonomous headless OpenCode runs against the matching
+local checkout: issues get implemented (branch `agent/issue-<n>`, PR opened),
+status questions get answered, blockers get diagnosed — unattended.
+
+Model chain: first entry is primary; on a failed run the next is tried
+automatically (see `config.example.json`).
+
+## Install (once per machine)
+
+1. **Relay** — create a smee.io channel, then point the repo's webhook at it:
+   - GitHub repo → Settings → Webhooks → Add: payload URL =
+     the smee.io channel URL, content type `application/json`,
+     secret = the value you put in `hook_secret`,
+     events = Issues + Issue comments.
+2. **Config** — `cp config.example.json config.json`; set `smee_url`,
+   `hook_secret`, and the `repos` map (`"<owner>/<repo>": "<local checkout>"`).
+   Never commit the real `config.json`.
+3. **Service** — `python3 setup.py` installs the launchd plist
+   (`com.issuesagent.daemon`) and starts the daemon.
+   `launchctl kickstart -k gui/$(id -u)/com.issuesagent.daemon` restarts it.
+
+## Lifecycle
+
+`event_seen → queued → run_started → (model retries) → agent_exit → run_finished`
+
+Watch it: `tail -f logs/daemon.jsonl`. Progress and final summaries are posted
+to the issue itself by the run (`agent-report.sh`, anti-loop marker
+`<!-- issue-agent:autonomous-run -->` in every agent comment).
+
+## Safety posture
+
+- Runs are unattended but sandboxed to the repos in `config.json` — agents
+  never touch anything outside them.
+- Cooldown per issue (`cooldown_seconds`, default 420 s), hourly cap
+  (`max_runs_per_hour`), per-run transcript under `logs/runs/`.
+- The daemon never closes issues; delivery (merge/release/issue closure) is
+  the dev flow's `/fix-ship` job.

@@ -1,0 +1,20 @@
+name: Other
+description: Anything that fits none of the standard types
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Catch-all for topics that are not a bug, feature request, docs issue, or question — e.g. process proposals, retrospectives, data requests.
+  - type: textarea
+    id: what
+    attributes:
+      label: What is this about?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Affected surface, release/tag, or anything else that helps.
+    validations:
+      required: false

@@ -1,0 +1,43 @@
+# {{ project_slug }} — Agent Conventions
+
+## Domain Knowledge
+
+<!-- Fill in per project: where the architecture docs live, business-logic
+     walkthroughs, the cheat-sheet files an agent reads first. -->
+
+## Architecture
+
+<!-- Fill in per project: framework/layout, state management, entry points. -->
+
+## Testing Workflow
+
+- **Never run pytest or vitest locally** (hardware rule): write the tests; CI
+  runs them via `.github/workflows/ci.yml`. Cheap local gates only:
+  `python3 -m py_compile` for touched Python, `bash -n` for scripts, and the
+  project's typechecker/build for touched frontend code.
+- UI changes: one targeted critical-path smoke (screenshot + reload check) —
+  full matrices belong in CI.
+- Runtime QA means exercising real behavior, not reading code. The implementer
+  never marks their own work `QA_PASSED` without observed evidence.
+
+## Raising issues
+
+- Issues always go through the `.github/ISSUE_TEMPLATE/` forms — blank issues
+  are disabled (`config.yml`), and the "Other" form covers anything that fits
+  no standard type. The schema drift-guard (`scripts/validate_issue_templates.py`)
+  runs in CI so the forms cannot rot.
+- Agents creating issues programmatically must honor the same forms
+  (`gh issue create --template <name>` or fill every required field).
+- No secrets or API keys in issues — redact anything sensitive.
+
+## Delivery
+
+`/fix-ship` is the delivery pipeline — 7 gates, no human approval inside:
+
+1. code changed → 2. tests pass → 3. PR opened → 4. CI all green (fix-and-retry)
+→ 5. merged → 6. release (CalVer tag + GitHub Release via `scripts/release.sh`)
+→ 7. issue updated with the shipping summary.
+
+Blockers: fix-and-retry every gate (3 distinct hypotheses max, then `BLOCKED`
+— but only for genuinely external causes). Pipeline tooling bugs get fixed
+in-run; gates are never routed around.

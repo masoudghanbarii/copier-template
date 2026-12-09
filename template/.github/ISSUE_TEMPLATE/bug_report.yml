@@ -1,0 +1,71 @@
+name: Bug Report
+description: Something is broken or behaves incorrectly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+        ⚠️ Don't paste real secrets or API keys — redact anything sensitive.
+        Please search open and closed issues first — if an issue already exists, add details there instead of opening a new one.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the buggy behavior and what you expected to happen instead.
+      placeholder: "The chart pane froze when ... (expected: it keeps streaming)"
+    validations:
+      required: true
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Optional — Minimal, deterministic steps. Include the route/URL where it shows.
+      placeholder: |
+        1. Open <url>
+        2. ...
+        3. Observe ...
+    validations:
+      required: false
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - "dashboard-web (Next.js UI)"
+        - "chart-engine"
+        - "dashboard-api"
+        - "nyx-broker"
+        - "nyx-agent (trading agent)"
+        - "CI/CD & runners"
+        - "Docs"
+        - "Other / not sure"
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity / impact
+      options:
+        - "Blocks production"
+        - "Major — feature unusable, workaround exists"
+        - "Minor — annoying, mostly works"
+        - "Cosmetic"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Deployed rev/tag (or local), browser, OS — whatever is relevant.
+      render: markdown
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, screenshots, recordings
+      description: "docker logs, browser console, screenshots. Redact secrets/tokens."
+      render: shell
+    validations:
+      required: false

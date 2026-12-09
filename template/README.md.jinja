@@ -1,0 +1,54 @@
+# {{ project_slug }}
+
+<p align="center"><b>{{ project_name }}{% if project_description %} — {{ project_description }}{% endif %}</b></p>
+
+{{ project_description or project_name }} — a new project born with the house
+agentic setup already wired in: the `issue-agent` daemon reacts to GitHub
+issues and comment events and drives fully autonomous runs, and the dev flow
+(`/fix-ship`) carries every change from code → tests → PR → green CI → merge
+→ tagged release → issue closure.
+
+## Provenance
+
+Scaffolded from `masoudghanbarii/copier-template` v1 (2026-12-09): agentic
+issue handling (from NyxProtocol's issue-agent), the /fix-ship dev flow, and
+the README standards adopted from `masoudghanbarii/spiral` — the stepping
+stone for new projects.
+
+## Run
+
+```bash
+# Fill in per project — this scaffold ships the automation, not the product.
+```
+
+{% if enable_issue_agent %}
+Agentic issue handling (daemon-side, one per machine, not per repo):
+
+```bash
+cd issue-agent
+python3 setup.py            # installs config + launchd plist (asks before overwriting)
+# point a GitHub webhook (issues + issue_comment events) at the smee relay in
+# config.json; the daemon reacts to opened/comment events on this repo and
+# spawns headless OpenCode runs in agent/issue-<n> worktrees.
+tail -f logs/daemon.jsonl   # live stream health + lifecycle
+```
+{% endif %}
+
+## Layout
+
+- `AGENTS.md` — agent conventions for this repo (domain knowledge, architecture, testing workflow, issue-raising standard)
+- `.opencode/commands/` — the dev flow: `fix-ship.md` (7-gate DoD), `fix-github-issue.md`, `handoff.md`, `zombie.md`
+- `scripts/` — `ship_init.sh` (worktree-per-ship), `release.sh` (CalVer tag + GitHub Release), `deploy_gate.sh` (release-gate proof, `MIN_FULL_SUITE_JOBS`), `validate_issue_templates.py` (schema drift-guard)
+- `justfile` — `just release [vTAG] [--yes]` and `just pending` (what is merged but not yet live)
+- `.github/workflows/ci.yml` — CI gate; `.github/workflows/test-suites.yml` — full suites, serialized repo-wide (grow one job per suite)
+{% if enable_cd %}- `.github/workflows/deploy.yml` — release-driven CD (prereleases never deploy; verify → build → deploy → health-check → `deployed` tag){% endif %}
+- `.github/ISSUE_TEMPLATE/` — issue forms (bug / docs / feature / question / other; blank issues disabled) + schema drift-guard in CI
+- `.githooks/` — repo hooks; enable with `git config core.hooksPath .githooks` after scaffolding
+- `docs/handoffs/` — driving handoffs; `docs/INDEX.md` — newest-first ledger; `docs/README-standards.md` — the README house style
+
+## Status
+
+Scaffolded, not started: the product code, its tests, and its CI substance
+are yours to add. The automation listed above ships wired and CI-verified in
+the source template. Release = this repo's CalVer tag + GitHub Release; there
+is no deploy target until the project defines one.

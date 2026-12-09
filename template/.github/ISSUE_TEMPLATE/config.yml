@@ -1,0 +1,8 @@
+# Chooser behavior for "New issue".
+# Docs: https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-in-your-repository/configuring-issue-templates-for-your-repository
+# blank_issues_enabled: false -> every issue picks a template; the "Other" form
+# keeps the door open for anything that fits none of the standard types.
+# contact_links intentionally omitted: Discussions are disabled on this repo,
+# and a public form is not an appropriate channel for security reports on a
+# private repo (use GitHub private vulnerability reporting).
+blank_issues_enabled: false

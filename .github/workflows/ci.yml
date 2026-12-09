@@ -1,0 +1,76 @@
+name: ci
+
+# Template repo's own CI: prove the template RENDERS and the shipped
+# automation is sound. Runs on the house self-hosted runner (fast, no
+# billing minutes).
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-smoke:
+    name: copier render + template sanity
+    runs-on: [self-hosted, hmac]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Render with copier (defaults overridden)
+        run: |
+          uvx copier copy --vcs-ref=HEAD --defaults --force \
+            --data project_name="Render Test" \
+            --data project_slug=render_test \
+            --data project_description="Smoke render of the copier template" \
+            . /tmp/copier-render-test
+      - name: Expected files exist in the render
+        run: |
+          set -e
+          D=/tmp/copier-render-test
+          for f in README.md AGENTS.md .opencode/commands/fix-ship.md \
+                   .opencode/commands/fix-github-issue.md \
+                   .opencode/commands/handoff.md .opencode/commands/zombie.md \
+                   issue-agent/agent_daemon.py issue-agent/setup.py \
+                   issue-agent/agent-report.sh issue-agent/config.example.json \
+                   scripts/ship_init.sh scripts/release.sh scripts/deploy_gate.sh \
+                   scripts/validate_issue_templates.py \
+                   justfile .githooks/pre-commit .githooks/pre-push \
+                   .github/ISSUE_TEMPLATE/bug_report.yml \
+                   .github/ISSUE_TEMPLATE/feature_request.yml \
+                   .github/ISSUE_TEMPLATE/config.yml \
+                   .github/ISSUE_TEMPLATE/question.yml \
+                   .github/ISSUE_TEMPLATE/docs_issue.yml \
+                   .github/ISSUE_TEMPLATE/other.yml \
+                   docs/handoffs/README.md docs/README-standards.md \
+                   .github/workflows/ci.yml .github/workflows/test-suites.yml; do
+            test -f "$D/$f" || { echo "MISSING: $f"; exit 1; }
+          done
+          if test -f "$D/.github/workflows/deploy.yml"; then EXTRA_CD=yes; fi
+          echo "enable_cd=false render: deploy.yml absent check"
+          test ! -f "$D/.github/workflows/deploy.yml" || { echo "FAIL: deploy.yml shipped with enable_cd=false"; exit 1; }
+          grep -q "render_test" "$D/README.md" || { echo "project_slug not interpolated into README"; exit 1; }
+          grep -q 'ci-\${{ github.ref }}' "$D/.github/workflows/ci.yml" || { echo "github.ref literal lost"; exit 1; }
+      - name: Render with enable_cd=true (conditional piece)
+        run: |
+          uvx copier copy --vcs-ref=HEAD --defaults --force \
+            --data project_name="Render Test" \
+            --data project_slug=render_test \
+            --data project_description="Smoke render of the copier template" \
+            --data enable_cd=true \
+            . /tmp/copier-render-test-cd
+          test -f /tmp/copier-render-test-cd/.github/workflows/deploy.yml || { echo "MISSING deploy.yml with enable_cd=true"; exit 1; }
+          grep -q "prerelease == false" /tmp/copier-render-test-cd/.github/workflows/deploy.yml
+      - name: Daemon compiles, scripts parse
+        run: |
+          set -e
+          D=/tmp/copier-render-test
+          python3 -m py_compile "$D/issue-agent/agent_daemon.py" "$D/issue-agent/setup.py"
+          for sh in "$D/scripts/"*.sh "$D/issue-agent/agent-report.sh"; do bash -n "$sh"; done
+          grep -q "runs_in_last_hour" "$D/issue-agent/agent_daemon.py"
+          python3 -c "import json; cfg = json.load(open('/tmp/copier-render-test/issue-agent/config.example.json')); assert cfg['repos']; assert 'hook_secret' in cfg and 'smee_url' in cfg; print('config.example.json shape OK')"
+      - name: Issue-form schema drift-guard (on the template's forms)
+        run: python3 template/scripts/validate_issue_templates.py template

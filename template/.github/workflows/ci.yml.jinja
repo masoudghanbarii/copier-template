@@ -29,5 +29,13 @@ jobs:
           set -e
           for sh in scripts/*.sh; do bash -n "$sh"; done
 
+  issue-templates:
+    name: issue template schema drift-guard
+    runs-on: {{ "[self-hosted, hmac]" if ci_runner == "self-hosted-hmac" else "ubuntu-latest" }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python{{ python_version }} scripts/validate_issue_templates.py .
+
   # Add the project's real suites here as they exist (pytest/vitest/...).
   # House rule: tests run in CI only; write them alongside every behavior.

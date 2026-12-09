@@ -33,8 +33,8 @@ Answer the questionnaire (`project_name`, `project_slug`,
 ## Layout
 
 - `copier.yml` — the questionnaire; rendered content lives under `template/`
-- `template/` — everything the new project receives (`_subdirectory: template`)
-- `docs/README-standards.md` — the README standards (required order + hard rules)
+- `template/` — everything the new project receives (`_subdirectory: template`): WoW workflows (`ci.yml`, serialized `test-suites.yml`, conditional `deploy.yml` + `deploy_gate.sh`), `justfile` (`release`/`pending`), issue forms + schema drift-guard, `.githooks/`, the four `.opencode/commands/`, `issue-agent/`
+- `docs/README-standards.md` — the README standards (required order + hard rules), also shipped into rendered projects
 - `.github/workflows/ci.yml` — this repo's own CI: renders the template with
   copier and verifies expected files, interpolation, and compile/parse gates
 

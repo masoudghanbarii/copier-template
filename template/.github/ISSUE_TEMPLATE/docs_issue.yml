@@ -1,0 +1,29 @@
+name: Documentation
+description: Docs are wrong, unclear, or missing
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report gaps or errors in `docs/`, runbooks, README, or in-repo reference material.
+  - type: input
+    id: location
+    attributes:
+      label: Where in the docs?
+      description: Path, file, section, or URL.
+      placeholder: "docs/runbooks/qa_probes.md — 'auth recipe' section"
+    validations:
+      required: true
+  - type: textarea
+    id: what-is-wrong
+    attributes:
+      label: What is wrong or missing?
+      description: What the doc says vs. what is true / what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: suggested-fix
+    attributes:
+      label: Suggested fix
+    validations:
+      required: false

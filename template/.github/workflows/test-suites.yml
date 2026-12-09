@@ -1,0 +1,28 @@
+name: Full Test Suites
+
+# Pre-push-style full-suite gate (house WoW Stage 2). Serializes repo-wide
+# (one FULL-suite run at a time — see the concurrency block) and carries the
+# naming contract the release gate depends on: deploy_gate.sh counts green
+# jobs whose name starts with "full test suites". Grow this file one job per
+# suite and raise MIN_FULL_SUITE_JOBS (deploy.yml) as they land.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: full-test-suites
+  cancel-in-progress: false
+
+jobs:
+  pytest-full:
+    name: full test suites / pytest (full)
+    runs-on: {{ "[self-hosted, hmac]" if ci_runner == "self-hosted-hmac" else "ubuntu-latest" }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Starter gate: compile everything (a fresh scaffold has no suites yet).
+      # Replace with the real suites as tests land, one "full test suites /
+      # <name> (full)" job each — root, broker, web, ... per the WoW.
+      - run: python{{ python_version }} -m compileall -q .
+      - name: Issue-template schema drift-guard
+        run: python3 scripts/validate_issue_templates.py .

@@ -1,0 +1,51 @@
+name: Feature Request
+description: Propose a new capability or an improvement to an existing one
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Propose one outcome per issue. If this proposes a change to how something already works, say what breaks today.
+        Please search open and closed issues first — add a 👍 or details to an existing request instead of a duplicate.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / need
+      description: What is missing or painful today? Describe the outcome you cannot get.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should happen instead? Keep it specific enough to turn into acceptance criteria.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches rejected and why (including "do nothing").
+    validations:
+      required: false
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - "dashboard-web (Next.js UI)"
+        - "chart-engine"
+        - "dashboard-api"
+        - "nyx-broker"
+        - "nyx-agent (trading agent)"
+        - "CI/CD & runners"
+        - "Docs"
+        - "Other / not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact / why it matters
+    validations:
+      required: false

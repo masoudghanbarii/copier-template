@@ -1,0 +1,27 @@
+name: Question / Support
+description: Ask how something works or get help using the system
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask about usage, behavior, or configuration. For broken behavior use the **Bug Report** instead; for ideas use **Feature Request**.
+  - type: textarea
+    id: what-trying
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What did you try, and what did you observe?
+      description: Commands, routes, or docs you already checked.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-result
+    attributes:
+      label: What result did you expect?
+    validations:
+      required: false

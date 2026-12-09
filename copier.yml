@@ -37,3 +37,10 @@ enable_dev_flow:
   type: bool
   default: true
   help: Ship the /fix-ship dev flow (.opencode commands + WoW docs + handoff conventions)
+
+# Enable only when the project has a real deploy target; deploy.yml + the
+# release gate (deploy_gate.sh) ship with it (WoW Stage 4).
+enable_cd:
+  type: bool
+  default: false
+  help: Ship the release-triggered CD workflow (deploy.yml + release gate) — needs a real deploy step filled in

@@ -17,11 +17,21 @@ Pipeline: **Stage 1** develop — `git push` + open PR (worktree-per-ship) →
 (per `.github/workflows/ci.yml`; a newer push cancels the older run; branch
 must be up to date with master — if master moved, update the branch and let CI
 rerun) → all green → merge to `master` → **Stage 3** release from the local
-checkout: `scripts/release.sh` (waits green CI on the master tip, cuts a CalVer
-tag `vYYYY.MM.DD.N`, publishes the GitHub Release with generated notes) →
+checkout: `just release` / `scripts/release.sh` (waits green CI on the master
+tip, cuts a CalVer tag `vYYYY.MM.DD.N`, publishes the GitHub Release with
+generated notes) →
+{% if enable_cd %}
+**Stage 4** CD on the project's deploy runner, triggered by the release event
+(`.github/workflows/deploy.yml`): prereleases never deploy; verify green CI +
+release-gate proof for the committed rev; build from the committed rev; deploy;
+health check → `deployed` tag = live commit — watch the CD run to green and
+live-assert before calling it live →
+{% else %}
 **Stage 4** CD: **none in this template** — release = tagged artifact. If this
-project later gains a deploy workflow, wire it to the release event and extend
-gate 6 with CD-watch + live-assert exactly like NyxProtocol's pipeline →
+project later gains a deploy target, enable `enable_cd` in `copier.yml` (the
+`deploy.yml` + `deploy_gate.sh` WoW piece ships conditionally) and extend gate
+6 with CD-watch + live-assert exactly like NyxProtocol's pipeline →
+{% endif %}
 **Stage 5** run: project-dependent.
 
 ## Definition of done — every gate, every run (MUST)

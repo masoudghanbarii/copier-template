@@ -20,6 +20,16 @@
 - Runtime QA means exercising real behavior, not reading code. The implementer
   never marks their own work `QA_PASSED` without observed evidence.
 
+## Raising issues
+
+- Issues always go through the `.github/ISSUE_TEMPLATE/` forms — blank issues
+  are disabled (`config.yml`), and the "Other" form covers anything that fits
+  no standard type. The schema drift-guard (`scripts/validate_issue_templates.py`)
+  runs in CI so the forms cannot rot.
+- Agents creating issues programmatically must honor the same forms
+  (`gh issue create --template <name>` or fill every required field).
+- No secrets or API keys in issues — redact anything sensitive.
+
 ## Delivery
 
 `/fix-ship` is the delivery pipeline — 7 gates, no human approval inside:

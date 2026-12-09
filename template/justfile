@@ -1,0 +1,26 @@
+# WoW just recipes (Stage 3 release + what-is-stacked visibility).
+# From masoudghanbarii/copier-template v1 — adapted from NyxProtocol's WoW.
+
+# Stage 3: cut a GitHub RELEASE off the green origin/master tip (waits for
+# green CI, confirms unless --yes, publishes CalVer tag vYYYY.MM.DD.N).
+deploy *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    exec bash scripts/release.sh {{args}}
+
+release *args:
+    @just deploy {{args}}
+
+# What is merged to master but not yet released (what the next release ships).
+pending:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git fetch -q --force origin master --tags
+    git fetch -q origin "+refs/tags/deployed:refs/tags/deployed" 2>/dev/null || true
+    if git rev-parse -q --verify refs/tags/deployed >/dev/null 2>&1; then
+        echo "live (deployed marker): $(git log -1 --format='%h %s' deployed | cut -c1-80)"
+        n=$(git rev-list --count deployed..origin/master); echo "$n commit(s) waiting for the next release:"
+        git log --oneline deployed..origin/master
+    else
+        echo "no `deployed` marker yet"; git log --oneline -15 origin/master
+    fi

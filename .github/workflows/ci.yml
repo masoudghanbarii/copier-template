@@ -1,0 +1,50 @@
+name: ci
+
+# Template repo's own CI: prove the template RENDERS and the shipped
+# automation is sound. Runs on the house self-hosted runner (fast, no
+# billing minutes).
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-smoke:
+    name: copier render + template sanity
+    runs-on: [self-hosted, hmac]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Render with copier (defaults overridden)
+        run: |
+          uvx copier copy --vcs-ref=HEAD --defaults --force \
+            --data project_name="Render Test" \
+            --data project_slug=render_test \
+            --data project_description="Smoke render of the copier template" \
+            . /tmp/copier-render-test
+      - name: Expected files exist in the render
+        run: |
+          set -e
+          D=/tmp/copier-render-test
+          for f in README.md AGENTS.md .opencode/commands/fix-ship.md \
+                   issue-agent/agent_daemon.py issue-agent/setup.py \
+                   issue-agent/agent-report.sh issue-agent/config.example.json \
+                   scripts/ship_init.sh scripts/release.sh \
+                   docs/handoffs/README.md .github/workflows/ci.yml; do
+            test -f "$D/$f" || { echo "MISSING: $f"; exit 1; }
+          done
+          test -f "$D/docs/README-standards.md" || { echo "MISSING docs standards (copied verbatim? check _subdirectory)"; exit 1; }
+          grep -q "render_test" "$D/README.md" || { echo "project_slug not interpolated into README"; exit 1; }
+      - name: Daemon compiles, scripts parse
+        run: |
+          set -e
+          D=/tmp/copier-render-test
+          python3 -m py_compile "$D/issue-agent/agent_daemon.py" "$D/issue-agent/setup.py"
+          for sh in "$D/scripts/"*.sh "$D/issue-agent/agent-report.sh"; do bash -n "$sh"; done
+          grep -q "runs_in_last_hour" "$D/issue-agent/agent_daemon.py"
+          python3 -c "import json; cfg = json.load(open('/tmp/copier-render-test/issue-agent/config.example.json')); assert cfg['repos']; assert 'hook_secret' in cfg and 'smee_url' in cfg; print('config.example.json shape OK')"

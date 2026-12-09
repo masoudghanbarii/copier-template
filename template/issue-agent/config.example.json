@@ -1,0 +1,28 @@
+{
+  "_comment": "Copy to config.json and fill in. Never commit the real config.json (it holds the webhook secret). One daemon per machine serves every repo in `repos`.",
+  "smee_url": "https://smee.io/<your-relay-channel>",
+  "hook_secret": "<github-webhook-secret>",
+  "repos": {
+    "masoudghanbarii/<your-new-repo>": "/absolute/path/to/local/checkout"
+  },
+  "events": {
+    "issues": ["opened", "edited", "closed", "reopened", "assigned", "labeled", "status_changed"],
+    "issue_comment": ["created", "edited"]
+  },
+  "noop_actions": {
+    "issues": ["closed", "reopened"],
+    "issue_comment": []
+  },
+  "model_chain": [
+    "ollama-cloud/glm-5.3-flash:cloud",
+    "llamacpp/qwen4"
+  ],
+  "run_agents": true,
+  "reporter": true,
+  "max_pending_queue": 12,
+  "max_runs_per_hour": 10,
+  "cooldown_seconds": 420,
+  "agent_timeout_minutes": 40,
+  "opencode_path": null,
+  "marker": "<!-- issue-agent:autonomous-run -->"
+}

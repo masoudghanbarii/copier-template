@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-{% raw %}${{ github.ref }}{% endraw %}
+  cancel-in-progress: true
+
+jobs:
+  python-compiles:
+    name: python sources compile
+    runs-on: {{ "[self-hosted, hmac]" if ci_runner == "self-hosted-hmac" else "ubuntu-latest" }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python{{ python_version }} -m compileall -q .
+
+  scripts-parse:
+    name: shell scripts parse
+    runs-on: {{ "[self-hosted, hmac]" if ci_runner == "self-hosted-hmac" else "ubuntu-latest" }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          set -e
+          for sh in scripts/*.sh; do bash -n "$sh"; done
+
+  # Add the project's real suites here as they exist (pytest/vitest/...).
+  # House rule: tests run in CI only; write them alongside every behavior.

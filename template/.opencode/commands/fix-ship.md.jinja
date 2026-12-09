@@ -1,0 +1,110 @@
+---
+description: Ship a fix/feature fully — code, tests, PR, green CI (fix-and-retry), merge, CalVer release, issue summary. MUST-follow pipeline; no human in the loop
+---
+Ship the feature or place the fix fully: implement the complete wiring, cover
+edge cases, write tests for new code, obtain independent runtime verification,
+merge to `master` through a **green CI gate**, then **publish the GitHub
+Release** (`scripts/release.sh` — CalVer tag), and report delivery evidence.
+**No human in the loop:** no gate carries an approval prompt — merge, release,
+and issue closure fire automatically. The only legitimate human inputs are a
+verbatim release waiver ("don't release this one") and a genuinely-external
+blocker (permissions, billing, credentials). Interim chatter is not delivery:
+the run stays quiet on background watchers and ships ONE final report.
+Plans and handoffs are not delivery.
+
+Pipeline: **Stage 1** develop — `git push` + open PR (worktree-per-ship) →
+**Stage 2** CI on {{ "GitHub + the self-hosted hmac runners ([self-hosted, hmac])" if ci_runner == "self-hosted-hmac" else "GitHub-hosted runners (ubuntu-latest)" }}
+(per `.github/workflows/ci.yml`; a newer push cancels the older run; branch
+must be up to date with master — if master moved, update the branch and let CI
+rerun) → all green → merge to `master` → **Stage 3** release from the local
+checkout: `scripts/release.sh` (waits green CI on the master tip, cuts a CalVer
+tag `vYYYY.MM.DD.N`, publishes the GitHub Release with generated notes) →
+**Stage 4** CD: **none in this template** — release = tagged artifact. If this
+project later gains a deploy workflow, wire it to the release event and extend
+gate 6 with CD-watch + live-assert exactly like NyxProtocol's pipeline →
+**Stage 5** run: project-dependent.
+
+## Definition of done — every gate, every run (MUST)
+
+The run is not done until all seven gates are green. A failing gate is
+re-entered via fix-and-retry, never skipped, never silently downgraded.
+
+1. **Code changed** — the complete fix/feature lands in the repo.
+2. **Tests pass** — tests written for every new behavior; CI green on the ship branch.
+3. **PR pushed/opened on remote** — `ship/<topic>` pushed, PR against `master`.
+4. **CI all green — with fix-and-retry** — watch the PR run; on red, fix forward
+   and re-watch, including the up-to-date-with-master gate (merge `origin/master`
+   into the ship branch when master moved; never merge a stale branch).
+5. **Agent merges the PR** — ancestor-verified (`git merge-base --is-ancestor <tip> origin/master`).
+6. **Agent creates the release** — `scripts/release.sh` on the green master tip;
+   it waits for green CI, cuts the CalVer tag, publishes the GitHub Release.
+   If it exits "nothing new to ship" (master tip already tagged/deployed),
+   verify evidence and close.
+7. **GitHub issue updated with the shipping summary** — when an issue drives
+   the ship: post the full provenance chain (PR + CI run, merge sha, tag,
+   observed behaviors), then close only if all gates are green.
+
+## Ship isolation (worktree-per-ship)
+
+- Open every `/fix-ship` with `scripts/ship_init.sh <topic>`: branch
+  `ship/<topic>` cut from the REMOTE tip + worktree `/tmp/opencode/ship-<topic>`.
+  All work runs in the worktree; untracked symlinks are never staged.
+- **Re-enter, don't duplicate:** a ship already in flight (open PR on its
+  `ship/<topic>`) is resumed from PR + CI + issue-comment state, not restarted.
+- Merge mechanics: fetch, real merge commit resolving conflicts on merit, keep
+  master-side refactors; verify ancestry; delete the ship branch only AFTER
+  ancestry is proven. Never force-push, never merge over red CI.
+
+## CI-wait discipline (no inline sleeps)
+
+- Never block the session with `sleep` — background watchers own the waiting.
+- On PR open: `gh run watch <id> --exit-status` in a background job; the result
+  lands in a file; the merge closes only on `EXIT-0`.
+- **Quiet progression:** no per-gate narration — interim output only for
+  `BLOCKED`, plan-changing discoveries, or explicit user queries; ONE final
+  report. Turn boundaries are not handbacks.
+- Watcher hygiene: one active watcher per ref; a newer push supersedes; when a
+  base moves or a duplicate run appears, cancel stale runs explicitly before
+  re-watching.
+
+## Fix-and-retry + self-heal
+
+- Every gate owns its blocker loop: diagnose → fix → re-run, verbatim evidence
+  per round. `BLOCKED` only for genuinely-external blockers (ask with the exact
+  unblocking action) or three distinct failed hypotheses. Never retry the same
+  fix hoping for different results.
+- **Self-heal the pipeline before asking:** when a gate is blocked by the
+  repo's own tooling (`release.sh`, CI workflows, ship_init.sh) and a small,
+  unambiguous fix exists, land it in-run through its own green-CI PR while any
+  documented fallback unblocks the current ship. Gates are never routed around
+  and never weakened.
+
+## Hardware-safe verification
+
+- Never run heavy local test suites (pytest/vitest) if the project's AGENTS.md
+  declares the hardware rule — write tests, CI runs them. Cheap local gates
+  only: `python3 -m py_compile`, `bash -n`, typechecker/build for touched code.
+- Runtime QA = real observed behavior (probe/assert), not code reading. The
+  implementer doesn't self-stamp `QA_PASSED`; report `QA_NOT_RUN` plainly if
+  runtime verification cannot be performed.
+
+## Completion evidence (the ONE final report)
+
+- `Status`: `SHIPPED` (all gates green) / `MERGED (STACKED — user waived
+  release)` / `BLOCKED (<gate> — <external blocker>)` / `HANDOFF_ONLY`.
+- `Changes` · `Checks` (exact commands + outcomes) · `Runtime QA` (observed
+  behavior) · `Delivery` (PR + CI run id, merge sha, ancestry proof) ·
+  `Release` (tag + release event) · `Issue` (closed w/ evidence or open w/
+  reasons; `n/a` when no issue drove the ship).
+- **Disposition ledger** — every discovered item gets exactly one row:
+  `FIXED <evidence>` / `FILED <artifact>` / `ACCEPTED <contract or user decision>`
+  / `EXTERNAL <blocker + verbatim error + recheck>`. No free-form `Remaining`.
+- Never say `done` while a gate is open; never say `shipped` for work that is
+  not an ancestor of `origin/master`.
+
+## GitHub issue — shipping summary (gate 7)
+
+Post AFTER release completes (idempotent — skip if a comment already names the
+merge sha): PR + CI run + merge sha (ancestor proof) + tag + observed
+behaviors. Close (`--reason completed`) only when all seven gates are green;
+leave OPEN with the same summary for `BLOCKED`/`PARTIAL`.

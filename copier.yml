@@ -1,0 +1,39 @@
+# Copier questionnaire — masoudghanbarii/copier-template
+# Docs: https://copier.readthedocs.io — rendered content lives in template/ (_subdirectory).
+# Only files ending in .jinja are rendered; everything else copies verbatim.
+_subdirectory: template
+_templates_suffix: .jinja
+
+project_name:
+  type: str
+  help: Human project name, used in titles and prose (e.g. "Spiral")
+project_slug:
+  type: str
+  help: Machine slug — lowercase, no spaces (used for ids, badges, containers)
+project_description:
+  type: str
+  help: One-line what-it-is (sits under the centered tagline in the README)
+  default: ""
+github_user:
+  type: str
+  default: masoudghanbarii
+  help: GitHub owner — used by gh commands, webhook setup, release script
+python_version:
+  type: str
+  default: "3.12"
+  help: Python version the new repo's CI uses
+ci_runner:
+  type: str
+  default: self-hosted-hmac
+  choices: [self-hosted-hmac, github-hosted]
+  help:
+    "Runner set: self-hosted-hmac = [self-hosted, hmac] house Mac runners
+    (fast, no billing minutes); github-hosted = ubuntu-latest"
+enable_issue_agent:
+  type: bool
+  default: true
+  help: Ship the agentic issue-handling daemon (smee relay + launchd) into the new project
+enable_dev_flow:
+  type: bool
+  default: true
+  help: Ship the /fix-ship dev flow (.opencode commands + WoW docs + handoff conventions)

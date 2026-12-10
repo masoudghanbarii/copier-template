@@ -59,7 +59,7 @@ jobs:
       #      git tag -f deployed "$SHA" && git push -f origin deployed
       - name: Move the deployed marker tag
         if: success()
-        run: echo "TODO(deploy): move the `deployed` tag to the verified \$SHA (see the comment above; \$SHA is exported to GITHUB_ENV by the first step)"
+        run: 'echo "TODO(deploy) — move the `deployed` tag to the verified SHA exported to GITHUB_ENV by the Resolve step"'
 {% else %}
 # Inactive: scaffolded with enable_cd=false (no deploy target defined yet).
 # Activate: `copier update --data enable_cd=true` then fill TODO(deploy) steps.

@@ -53,8 +53,8 @@ jobs:
             test -f "$D/$f" || { echo "MISSING: $f"; exit 1; }
           done
           if test -f "$D/.github/workflows/deploy.yml"; then EXTRA_CD=yes; fi
-          echo "enable_cd=false render: deploy.yml absent check"
-          test ! -f "$D/.github/workflows/deploy.yml" || { echo "FAIL: deploy.yml shipped with enable_cd=false"; exit 1; }
+          grep -q "deploy (inactive)" "$D/.github/workflows/deploy.yml" || { echo "FAIL: enable_cd=false render must carry the inactive stub"; exit 1; }
+          grep -q "prerelease == false" "$D/.github/workflows/deploy.yml" && { echo "FAIL: cd=false render must not carry the CD content"; exit 1; } || true
           grep -q "render_test" "$D/README.md" || { echo "project_slug not interpolated into README"; exit 1; }
           grep -q 'ci-\${{ github.ref }}' "$D/.github/workflows/ci.yml" || { echo "github.ref literal lost"; exit 1; }
       - name: Render with enable_cd=true (conditional piece)

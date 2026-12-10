@@ -1,3 +1,4 @@
+{% if enable_cd %}
 name: deploy
 
 # WoW Stage 4 (from masoudghanbarii/copier-template v1, adapted from
@@ -58,3 +59,11 @@ jobs:
       - name: Move the deployed marker tag
         if: success()
         run: echo "TODO(deploy): move the `deployed` tag to the verified $SHA (see the comment above)"
+{% else %}
+# Inactive: scaffolded with enable_cd=false (no deploy target defined yet).
+# Activate: `copier update --data enable_cd=true` then fill TODO(deploy) steps.
+# This placeholder keeps the path valid so `copier update` can swap it in
+# without deleting anything.
+name: deploy (inactive)
+# no `on:` block — this workflow never runs until activated
+{% endif %}

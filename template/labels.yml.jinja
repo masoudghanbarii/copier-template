@@ -1,0 +1,91 @@
+# Standard label set — single source of truth for this repo's GitHub labels.
+# Apply with:  just labels            (or: python3 scripts/sync_labels.py)
+# Check only:  python3 scripts/sync_labels.py --validate
+# Shipped by masoudghanbarii/copier-template; refresh with `copier update`.
+# Rules: at most one label per group on an issue; the sync script only
+# creates/updates labels, it never deletes. Colors are hex without '#'.
+
+# --- Type: what kind of work it is ---
+- name: bug
+  color: d73a4a
+  description: Something isn't working
+- name: enhancement
+  color: a2eeef
+  description: New feature or request
+- name: documentation
+  color: 0075ca
+  description: Improvements or additions to documentation
+- name: question
+  color: d876e3
+  description: Further information is requested
+- name: security
+  color: b60205
+  description: Vulnerability or hardening
+- name: chore
+  color: c5def5
+  description: Maintenance, deps, refactors, CI
+
+# --- Status: where it is in the pipeline ---
+- name: needs-triage
+  color: fbca04
+  description: Awaiting human triage before agents pick it up
+- name: ready-for-agent
+  color: 0e8a16
+  description: Triaged and safe for an agent to implement
+- name: blocked
+  color: b60205
+  description: Waiting on something external
+- name: agent-run
+  color: ededed
+  description: Autonomous issue-agent run in progress
+
+# --- Priority: order of work ---
+- name: P0-critical
+  color: b60205
+  description: Data loss, security, or the system is down
+- name: P1-high
+  color: d93f0b
+  description: Major feature broken, or blocks others
+- name: P2-normal
+  color: fbca04
+  description: Default priority
+- name: P3-low
+  color: 0e8a16
+  description: Nice to have
+
+# --- Source ---
+- name: upstream
+  color: 5319e7
+  description: Mined from other software factories
+
+# --- Resolution: how it was closed ---
+- name: duplicate
+  color: cfd3d7
+  description: This issue or pull request already exists
+- name: wontfix
+  color: ffffff
+  description: This will not be worked on
+- name: invalid
+  color: e4e669
+  description: This doesn't seem right
+- name: not-affected
+  color: bfd4f2
+  description: Checked, and this repo doesn't have the problem
+
+# --- Contributor-facing (GitHub defaults) ---
+- name: good first issue
+  color: 7057ff
+  description: Good for newcomers
+- name: help wanted
+  color: 008672
+  description: Extra attention is needed
+- name: accessibility
+  color: f143ab
+  description: Barrier affecting people with disabilities
+
+# --- Area: which part of the project it touches (from the `area_labels` answer) ---
+{% for area in area_labels %}
+- name: "area:{{ area }}"
+  color: 1d76db
+  description: "Area: {{ area }}"
+{% endfor %}

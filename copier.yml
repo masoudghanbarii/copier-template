@@ -31,6 +31,12 @@ ci_runner:
     (fast, no billing minutes) — you must register a runner for THE NEW REPO
     (repo-level runners only serve the repo they are registered on);
     github-hosted = ubuntu-latest, works immediately on public repos"
+area_labels:
+  type: yaml
+  default: []
+  help:
+    "Project areas, one `area:<name>` label each (YAML list, e.g. [queue, streams, dashboard]).
+    Leave empty for none; edit labels.yml later to change them"
 enable_issue_agent:
   type: bool
   default: true

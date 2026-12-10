@@ -15,6 +15,7 @@ import sys
 KNOWN_TYPES = {"markdown", "textarea", "input", "dropdown", "checkboxes"}
 KNOWN_RENDERS = {"markdown", "shell", "text"}
 ERR = []
+FORM_LABELS = {}  # label -> first form that uses it
 
 
 def fail(msg):
@@ -56,6 +57,9 @@ def check_form(path):
     labels = data.get("labels", [])
     if not isinstance(labels, list) or not all(isinstance(x, str) for x in labels):
         fail(f"{path}: 'labels' must be a list of strings")
+    else:
+        for lab in labels:
+            FORM_LABELS.setdefault(lab, path)
     body = data.get("body")
     if not isinstance(body, list) or not body:
         fail(f"{path}: 'body' must be a non-empty list")
@@ -140,6 +144,22 @@ def check_config(path):
             fail(f"{path}: contact_links[{i}] needs name and url")
 
 
+def check_labels_defined(root):
+    """Every label a form applies must exist in labels.yml (when it ships one)."""
+    path = os.path.join(root, "labels.yml")
+    if not os.path.isfile(path):
+        return  # e.g. validating the unrendered template tree
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from sync_labels import load_labels, validate
+    labels = load_labels(path)
+    for p in validate(labels):
+        fail(f"{path}: {p}")
+    known = {l.get("name", "").lower() for l in labels if isinstance(l, dict)}
+    for lab, form in sorted(FORM_LABELS.items()):
+        if lab.lower() not in known:
+            fail(f"{form}: label '{lab}' is not defined in labels.yml")
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(
         os.path.dirname(os.path.abspath(__file__)))
@@ -167,6 +187,7 @@ def main():
             check_config(os.path.join(tdir, "config.yml"))
         else:
             print("note: config.yml absent (chooser defaults used)")
+    check_labels_defined(root)
     if ERR:
         print("FAIL")
         for e in ERR:

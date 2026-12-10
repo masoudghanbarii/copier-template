@@ -25,7 +25,7 @@ git remote add origin gh:masoudghanbarii/my-new-project && git push -u origin ma
 
 Answer the questionnaire (`project_name`, `project_slug`,
 `project_description`, `github_user`, `python_version`, `ci_runner`,
-`enable_issue_agent`, `enable_dev_flow`) and the render drops in:
+`area_labels`, `enable_issue_agent`, `enable_dev_flow`) and the render drops in:
 
 - `AGENTS.md` + `.opencode/commands/fix-ship.md` — the dev flow and its conventions
 - `issue-agent/` — the launchd daemon (`agent_daemon.py`, `setup.py`,
@@ -33,6 +33,7 @@ Answer the questionnaire (`project_name`, `project_slug`,
   webhook, one daemon per machine, many repos served
 - `scripts/` — `ship_init.sh` (worktree-per-ship isolation) and `release.sh`
   (green-CI-gated CalVer tag + GitHub Release)
+- `labels.yml` + `scripts/sync_labels.py` (`just labels`) — the standard GitHub label set (type / status / priority / source / resolution / area) as code; see `docs/labels.md`
 - `docs/README-standards.md` — the README house style, codified from
   `masoudghanbarii/spiral`
 - `.github/workflows/ci.yml` — CI gate on the runner set you picked

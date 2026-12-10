@@ -24,3 +24,8 @@ pending:
     else
         echo "no `deployed` marker yet"; git log --oneline -15 origin/master
     fi
+
+# Create/update the standard GitHub labels from labels.yml (never deletes).
+# Examples: `just labels`, `just labels --dry-run`, `just labels -R owner/repo`.
+labels *args:
+    python3 scripts/sync_labels.py {{args}}

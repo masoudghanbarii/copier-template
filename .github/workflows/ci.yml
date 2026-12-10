@@ -56,7 +56,7 @@ jobs:
           grep -q "deploy (inactive)" "$D/.github/workflows/deploy.yml" || { echo "FAIL: enable_cd=false render must carry the inactive stub"; exit 1; }
           grep -q "prerelease == false" "$D/.github/workflows/deploy.yml" && { echo "FAIL: cd=false render must not carry the CD content"; exit 1; } || true
           grep -q "render_test" "$D/README.md" || { echo "project_slug not interpolated into README"; exit 1; }
-          grep -q 'ci-\${{ github.ref }}' "$D/.github/workflows/ci.yml" || { echo "github.ref literal lost"; exit 1; }
+          grep -qF 'ci-${{ github.ref }}' "$D/.github/workflows/ci.yml" || { echo "github.ref literal lost"; exit 1; }
       - name: Render with enable_cd=true (conditional piece)
         run: |
           uvx copier copy --vcs-ref=HEAD --defaults --force \

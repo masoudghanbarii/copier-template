@@ -2,7 +2,9 @@ name: ci
 
 # Template repo's own CI: prove the template RENDERS and the shipped
 # automation is sound. Runs on the house self-hosted runner (fast, no
-# billing minutes).
+# billing minutes). NOTE(2026-12-10): this repo uses ubuntu-latest
+# because repo-level self-hosted runners only serve the repo they are
+# registered on (the hmac runners serve NyxProtocol).
 on:
   pull_request:
   push:
@@ -16,10 +18,11 @@ concurrency:
 jobs:
   render-smoke:
     name: copier render + template sanity
-    runs-on: [self-hosted, hmac]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v5
       - name: Render with copier (defaults overridden)
         run: |
           uvx copier copy --vcs-ref=HEAD --defaults --force \
@@ -50,10 +53,11 @@ jobs:
             test -f "$D/$f" || { echo "MISSING: $f"; exit 1; }
           done
           if test -f "$D/.github/workflows/deploy.yml"; then EXTRA_CD=yes; fi
-          echo "enable_cd=false render: deploy.yml absent check"
-          test ! -f "$D/.github/workflows/deploy.yml" || { echo "FAIL: deploy.yml shipped with enable_cd=false"; exit 1; }
+          grep -q "deploy (inactive)" "$D/.github/workflows/deploy.yml" || { echo "FAIL: enable_cd=false render must carry the inactive stub"; exit 1; }
+          grep -q "prerelease == false" "$D/.github/workflows/deploy.yml" && { echo "FAIL: cd=false render must not carry the CD content"; exit 1; } || true
           grep -q "render_test" "$D/README.md" || { echo "project_slug not interpolated into README"; exit 1; }
-          grep -q 'ci-\${{ github.ref }}' "$D/.github/workflows/ci.yml" || { echo "github.ref literal lost"; exit 1; }
+          PAT='ci-$'"{{ github.ref }}"
+          grep -qF "$PAT" "$D/.github/workflows/ci.yml" || { echo "github.ref literal lost"; exit 1; }
       - name: Render with enable_cd=true (conditional piece)
         run: |
           uvx copier copy --vcs-ref=HEAD --defaults --force \

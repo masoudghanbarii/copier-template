@@ -28,7 +28,9 @@ ci_runner:
   choices: [self-hosted-hmac, github-hosted]
   help:
     "Runner set: self-hosted-hmac = [self-hosted, hmac] house Mac runners
-    (fast, no billing minutes); github-hosted = ubuntu-latest"
+    (fast, no billing minutes) — you must register a runner for THE NEW REPO
+    (repo-level runners only serve the repo they are registered on);
+    github-hosted = ubuntu-latest, works immediately on public repos"
 enable_issue_agent:
   type: bool
   default: true

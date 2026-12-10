@@ -2,7 +2,9 @@ name: ci
 
 # Template repo's own CI: prove the template RENDERS and the shipped
 # automation is sound. Runs on the house self-hosted runner (fast, no
-# billing minutes).
+# billing minutes). NOTE(2026-12-10): this repo uses ubuntu-latest
+# because repo-level self-hosted runners only serve the repo they are
+# registered on (the hmac runners serve NyxProtocol).
 on:
   pull_request:
   push:
@@ -16,7 +18,7 @@ concurrency:
 jobs:
   render-smoke:
     name: copier render + template sanity
-    runs-on: [self-hosted, hmac]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7

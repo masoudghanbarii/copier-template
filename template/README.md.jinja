@@ -34,6 +34,13 @@ tail -f logs/daemon.jsonl   # live stream health + lifecycle
 ```
 {% endif %}
 
+## CI runner note
+
+CI runs on the runner set answered in the questionnaire. `self-hosted-hmac`
+requires registering a runner **for this repo** (the house hmac runners are
+repo-level on NyxProtocol and serve nothing else); `github-hosted`
+(ubuntu-latest) works immediately on public repos.
+
 ## Layout
 
 - `AGENTS.md` — agent conventions for this repo (domain knowledge, architecture, testing workflow, issue-raising standard)

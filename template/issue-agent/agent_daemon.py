@@ -84,6 +84,15 @@ REPORT_SH = os.path.join(SCRIPT_DIR, "agent-report.sh")
 DEFAULT_MARKER = "<!-- issue-agent:autonomous-run -->"
 
 
+def run_duration_text(queued_s, ran_s):
+    """Run-done comment wording: queue wait and run time are separate facts.
+
+    `duration_s` (queue -> finish) made a 30s no-op run behind a 3h queue read
+    as 'Run finished in 11000s', which looks like a hang. Report both.
+    """
+    return "queued {q}s, ran {r}s".format(q=queued_s, r=ran_s)
+
+
 def coerce_timestamp(value):
     """Coerce a stored ledger timestamp to float epoch seconds.
 
@@ -639,6 +648,7 @@ class Runner:
                 self.assignment_cleanup(job)
 
     def _run_chain(self, job):
+        t0 = now_ts()  # run start (the queue->finish span is reported separately)
         chain = list(self.cfg.get("model_chain") or [])
         if not chain:
             chain = [None]  # opencode default model
@@ -693,6 +703,8 @@ class Runner:
                            marker)
 
             status = "success" if ok_model else "failed"
+            queued_s = round(t0 - job["enqueued_ts"], 1)
+            ran_s = round(now_ts() - t0, 1)
             dur = round(now_ts() - job["enqueued_ts"], 1)
             if ok_model:
                 summary_there = self._summary_posted(job, run_id)
@@ -702,8 +714,9 @@ class Runner:
                 note += self._issue_closed_note(job)
                 report(repo_dir, job["num"], run_id,
                        display_names[chain.index(ok_model)], "done",
-                       "Run finished in {d}s · session `{sid}`. {note}".format(
-                           d=dur, sid=session or "unknown", note=note),
+                       "Run finished · {d} · session `{sid}`. {note}".format(
+                           d=run_duration_text(queued_s, ran_s),
+                           sid=session or "unknown", note=note),
                        marker)
             else:
                 attempts = ", ".join(
@@ -915,6 +928,31 @@ class EventHandler:
                 log("skipped", event=ev, delivery=delivery, repo=repo_full,
                     issue=num, reason="agent_self_comment")
                 return
+
+        # The runner's own bookkeeping edits — adding the agent-run label and
+        # assigning the agent login at run start — emit issues/labeled and
+        # issues/assigned webhooks. Those actions are subscribed, so without
+        # this guard every run re-queues itself (cooldown/cap only slow the
+        # feedback loop; the queue fills with no-op re-runs). Skip the
+        # daemon's own events only — a user-initiated label/assignment on any
+        # other label/login still triggers normally.
+        if ev == "issues":
+            agent_label = str(self.cfg.get("agent_run_label") or "agent-run")
+            if action == "labeled":
+                label = ((body_obj or {}).get("label") or {}).get("name")
+                if label == agent_label:
+                    log("skipped", event=ev, delivery=delivery,
+                        repo=repo_full, issue=num, action=action,
+                        reason="agent_self_event")
+                    return
+            elif action == "assigned":
+                login = self.runner._agent_login() if self.runner else None
+                assignee = ((body_obj or {}).get("assignee") or {}).get("login")
+                if login and assignee == login:
+                    log("skipped", event=ev, delivery=delivery,
+                        repo=repo_full, issue=num, action=action,
+                        reason="agent_self_event")
+                    return
 
         noop = ((self.cfg.get("noop_actions") or {}).get(ev) or [])
         if action in noop:

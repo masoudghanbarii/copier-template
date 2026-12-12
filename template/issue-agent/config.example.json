@@ -6,13 +6,39 @@
     "masoudghanbarii/<your-new-repo>": "/absolute/path/to/local/checkout"
   },
   "events": {
-    "issues": ["opened", "edited", "closed", "reopened", "assigned", "labeled", "status_changed"],
-    "issue_comment": ["created", "edited"]
+    "issues": [
+      "opened",
+      "edited",
+      "closed",
+      "reopened",
+      "assigned",
+      "labeled",
+      "status_changed"
+    ],
+    "issue_comment": [
+      "created",
+      "edited"
+    ]
   },
   "noop_actions": {
-    "issues": ["closed", "reopened"],
+    "issues": [
+      "closed",
+      "reopened"
+    ],
     "issue_comment": []
   },
+  "_comment_security": "trusted_associations/trusted_authors gate whose issue/comment content may steer an autonomous run; child_env_allow extends the spawned agent's environment allow-list.",
+  "trusted_associations": [
+    "OWNER",
+    "MEMBER",
+    "COLLABORATOR"
+  ],
+  "trusted_authors": [],
+  "catchup": true,
+  "catchup_lookback_days": 14,
+  "catchup_max_per_repo": 20,
+  "child_env_allow": [],
+  "agent_run_label": "agent-run",
   "model_chain": [
     "ollama-cloud/glm-5.3-flash:cloud",
     "llamacpp/qwen4"

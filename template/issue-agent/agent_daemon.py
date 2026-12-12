@@ -866,8 +866,14 @@ class Runner:
                     self.pending[key] = job
                     self.q.put(job)
                     restored += 1
-                    # Per-job restore line so a log-derived dashboard can
-                    # distinguish a live restored job from a pre-restart ghost.
+                    # Standard `queued` line (the dashboard's queue is built
+                    # from it) + the restore marker that proves this delivery
+                    # is a live restored job, not a pre-restart ghost.
+                    log("queued", event=job.get("event"),
+                        repo=repo, issue=num, action=job.get("action"),
+                        delivery=job.get("delivery"),
+                        queue_size=self.q.qsize(),
+                        run_id=job.get("run_id_hint"))
                     log("queue_restored", repo=repo, issue=num,
                         run_id=job.get("run_id_hint"),
                         delivery=job.get("delivery"))
@@ -1616,7 +1622,11 @@ def catchup_worker(cfg, ledger, runner):
             key = "{r}#{n}".format(r=job["repo"], n=job["num"])
             if runner.enqueue(job):
                 ledger.mark_run(key)
-                log("catchup_queued", repo=job["repo"], issue=job["num"],
+                # The dashboard's pending queue is built from `queued` lines.
+                log("queued", event=job["event"], repo=job["repo"],
+                    issue=job["num"], action=job["action"],
+                    delivery=job.get("delivery"),
+                    queue_size=runner.q.qsize(),
                     run_id=job.get("run_id_hint"))
                 total += 1
     log("catchup_done", queued=total)

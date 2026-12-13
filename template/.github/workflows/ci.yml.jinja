@@ -37,5 +37,24 @@ jobs:
       - uses: actions/checkout@v7
       - run: python{{ python_version }} scripts/validate_issue_templates.py .
 
+  feature-records:
+    name: feature records + capability index
+    runs-on: {{ "[self-hosted, hmac]" if ci_runner == "self-hosted-hmac" else "ubuntu-latest" }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: record gate, index drift, record health
+        env:
+          GH_TOKEN: {% raw %}${{ github.token }}{% endraw %}
+        run: |
+          set -e
+          python{{ python_version }} scripts/check_feature_record.py --self-test
+          python{{ python_version }} scripts/check_feature_record.py
+          python{{ python_version }} scripts/gen_capabilities.py --check
+          python{{ python_version }} scripts/feature_records.py stats
+
   # Add the project's real suites here as they exist (pytest/vitest/...).
   # House rule: tests run in CI only; write them alongside every behavior.

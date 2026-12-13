@@ -1,0 +1,39 @@
+# Contributing to {{ project_name }}
+
+Thanks for helping build {{ project_name }}. Every pull request runs the CI
+gate; merge only on green.
+
+## Workflow
+
+1. Branch from `master` (`ship/<topic>` or `feature/<topic>`).
+2. Make the change, with tests for new behavior.
+3. Run the cheap local gates (compile the touched sources, `bash -n` new
+   scripts); the full suites run in CI.
+4. Open the pull request and fill in the template.
+5. Wait for CI; a red check is a work item, not a review comment.
+
+## Feature records
+
+A pull request that changes product code (the paths in
+`docs/features/config.yml`) must add `docs/features/<issue>-<slug>.md` and
+regenerate the capability index:
+
+```bash
+just capabilities   # rewrites docs/capabilities.md
+```
+
+If the change has no user-visible effect, state it in the pull request
+description instead:
+
+```
+no-feature-record: <reason>
+```
+
+`scripts/check_feature_record.py` enforces both routes; `docs/features/README.md`
+has the field table and examples.
+
+## Delivery
+
+`/fix-ship` is the delivery pipeline: code → tests → PR → green CI → merge →
+release (CalVer tag + GitHub Release) → issue updated. See `AGENTS.md` for the
+full gate list.

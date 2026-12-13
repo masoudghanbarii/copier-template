@@ -29,3 +29,16 @@ pending:
 # Examples: `just labels`, `just labels --dry-run`, `just labels -R owner/repo`.
 labels *args:
     python3 scripts/sync_labels.py {{args}}
+
+# Regenerate the capability index from docs/features/ records.
+capabilities:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    exec python3 scripts/gen_capabilities.py
+
+# Write docs/digest/<date>.md from the feature records.
+# Example: `just digest`, `just digest 2026-01-15 14`.
+digest date="" days="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    exec bash scripts/digest.sh {{date}} {{days}}

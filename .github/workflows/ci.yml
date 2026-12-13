@@ -56,6 +56,7 @@ jobs:
                    .github/ISSUE_TEMPLATE/docs_issue.yml \
                    .github/ISSUE_TEMPLATE/other.yml \
                    docs/handoffs/README.md docs/README-standards.md \
+                   docs-as-code-methodology.md \
                    .github/workflows/ci.yml .github/workflows/test-suites.yml; do
             test -f "$D/$f" || { echo "MISSING: $f"; exit 1; }
           done

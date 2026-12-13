@@ -39,6 +39,19 @@
 - The records are the source of truth for `docs/capabilities.md`; never edit
   the generated index by hand.
 
+## Documentation (docs-as-code)
+
+- The methodology lives in `docs-as-code-methodology.md`; read it before
+  touching any documentation file. Scaffold the site once with
+  `scripts/docs_site_init.sh` (docs-as-code-methodology §3).
+- Data, not typed facts: reusable lists/counts live in schema-validated
+  YAML/CSV under `docs-site/src/data/`; prose explains only.
+- Diagrams are Mermaid with an accessible title; never ASCII art.
+- Every page appears in navigation; moves/deletes need redirect entries.
+- Generated docs regenerate; never hand-edit. Unknowns are `TODO` markers.
+- Validation runs in `docs-site/scripts/validate.mjs`; guard tests in
+  `docs-site/tests/`. Failures block the PR like any test failure.
+
 ## Delivery
 
 `/fix-ship` is the delivery pipeline — 7 gates, no human approval inside:

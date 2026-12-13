@@ -41,6 +41,12 @@ jobs:
                    issue-agent/agent-report.sh issue-agent/config.example.json \
                    scripts/ship_init.sh scripts/release.sh scripts/deploy_gate.sh \
                    scripts/validate_issue_templates.py scripts/sync_labels.py \
+                   scripts/feature_records.py scripts/check_feature_record.py \
+                   scripts/gen_capabilities.py scripts/digest.sh \
+                   docs/features/config.yml docs/features/README.md \
+                   docs/features/_template/record.md docs/capabilities.md \
+                   docs/digest/README.md CONTRIBUTING.md \
+                   .github/PULL_REQUEST_TEMPLATE.md \
                    labels.yml docs/labels.md \
                    justfile .githooks/pre-commit .githooks/pre-push \
                    .github/ISSUE_TEMPLATE/bug_report.yml \
@@ -77,6 +83,35 @@ jobs:
           for sh in "$D/scripts/"*.sh "$D/issue-agent/agent-report.sh"; do bash -n "$sh"; done
           grep -q "runs_in_last_hour" "$D/issue-agent/agent_daemon.py"
           python3 -c "import json; cfg = json.load(open('/tmp/copier-render-test/issue-agent/config.example.json')); assert cfg['repos']; assert 'hook_secret' in cfg and 'smee_url' in cfg; print('config.example.json shape OK')"
+      - name: Feature records - self-test, gate fixtures, index current
+        run: |
+          set -e
+          D=/tmp/copier-render-test
+          python3 "$D/scripts/check_feature_record.py" --self-test
+          python3 "$D/scripts/gen_capabilities.py" --check
+          python3 "$D/scripts/feature_records.py" stats
+          tmp="$(mktemp -d)"
+          mkdir -p "$tmp/src" "$tmp/docs/features"
+          printf 'areas: [core]\nproduct_paths: [src/]\nexempt_paths: [docs/]\n' > "$tmp/docs/features/config.yml"
+          printf 'src/app.py\n' > "$tmp/changed"
+          printf 'no-feature-record: internal refactor\n' > "$tmp/body"
+          python3 "$D/scripts/check_feature_record.py" --root "$tmp" \
+            --changed-files "$tmp/changed" --body-file "$tmp/body" --skip-index
+          rm -rf "$tmp"
+      - name: Render with feature areas (config carries them)
+        run: |
+          set -e
+          uvx copier copy --vcs-ref=HEAD --defaults --force \
+            --data project_name="Render Test" \
+            --data project_slug=render_test \
+            --data project_description="Smoke render of the copier template" \
+            --data 'area_labels=[queue, streams]' \
+            --data 'feature_product_paths=[src/, crates/]' \
+            . /tmp/copier-render-test-features
+          D=/tmp/copier-render-test-features
+          grep -q '^  - queue$' "$D/docs/features/config.yml"
+          grep -q '^  - crates/$' "$D/docs/features/config.yml"
+          python3 "$D/scripts/gen_capabilities.py" --check
       - name: Labels - render with areas, validate, forms use only defined labels
         run: |
           set -e

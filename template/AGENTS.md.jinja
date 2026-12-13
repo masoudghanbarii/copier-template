@@ -30,6 +30,15 @@
   (`gh issue create --template <name>` or fill every required field).
 - No secrets or API keys in issues — redact anything sensitive.
 
+## Feature records
+
+- Any change under the configured product paths needs
+  `docs/features/<issue>-<slug>.md` (or `no-feature-record: <reason>` in the
+  pull request). Regenerate the index with `just capabilities`; CI checks the
+  record and the index (`scripts/check_feature_record.py`).
+- The records are the source of truth for `docs/capabilities.md`; never edit
+  the generated index by hand.
+
 ## Delivery
 
 `/fix-ship` is the delivery pipeline — 7 gates, no human approval inside:

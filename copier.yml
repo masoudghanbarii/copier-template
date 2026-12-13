@@ -36,7 +36,14 @@ area_labels:
   default: []
   help:
     "Project areas, one `area:<name>` label each (YAML list, e.g. [queue, streams, dashboard]).
-    Leave empty for none; edit labels.yml later to change them"
+    Leave empty for none; edit labels.yml later to change them. The same
+    names become the capability areas in docs/features/config.yml."
+feature_product_paths:
+  type: yaml
+  default: ["src/", "scripts/"]
+  help:
+    "Paths whose changes require a feature record (YAML list, e.g. [src/, crates/, scripts/]).
+    docs/, tests/ and .github/ are always exempt."
 enable_issue_agent:
   type: bool
   default: true

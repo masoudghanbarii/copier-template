@@ -1,0 +1,26 @@
+# Feature records — project configuration.
+#
+# Portable by design: the scripts in scripts/ read every project-specific
+# value from this file, so another repository only edits this YAML.
+#
+# areas          capability areas; every record's `area:` must be one of these.
+#                Rendered from the `area_labels` answer; defaults to [core].
+# product_paths  a changed file under one of these paths makes a feature
+#                record required on the pull request.
+# exempt_paths   checked first; changed files here never require a record
+#                (docs, tests and CI are not user-visible capabilities).
+areas:
+{%- set areas = area_labels or ["core"] %}
+{%- for area in areas %}
+  - {{ area }}
+{%- endfor %}
+product_paths:
+{%- for path in feature_product_paths %}
+  - {{ path }}
+{%- endfor %}
+exempt_paths:
+  - docs/
+  - tests/
+  - .github/
+  - README.md
+  - CONTRIBUTING.md
